@@ -10,7 +10,7 @@ MANDATORY: To help prevent a "flash of un-themed content" (FOUC), place a `<meta
 
 ```html
 <!-- MANDATORY: Declare support for both light and dark themes -->
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light dark" />
 ```
 
 ### 2. Apply page-wide color scheme to CSS :root or html
@@ -41,7 +41,10 @@ For more control over the colors of built-in UI such as `accent-color` or `scrol
   --color-brand-text-dark: oklch(40% 0.23 270);
 
   --color-brand: light-dark(var(--color-brand-light), var(--color-brand-dark));
-  --color-brand-text: light-dark(var(--color-brand-text-light), var(--color-brand-text-dark));
+  --color-brand-text: light-dark(
+    var(--color-brand-text-light),
+    var(--color-brand-text-dark)
+  );
 
   /* MANDATORY: Automatically adapt native UI to user system preferences */
   color-scheme: light dark;
@@ -61,7 +64,6 @@ OPTIONAL: A number of system colors are available, which also automatically adap
 Even when overriding the system default, it can be useful to use the `prefers-color-scheme` media query to define **different** color pairs that take into account the colors of the browser and OS chrome around the page (or of the surrounding page, when the page is used as an iframe).
 
 For example, use a slightly dimmer light theme when the system setting is `dark`, or a more contrasting dark theme when the system setting is `light`, so the page is not visually overpowered by the surrounding UI.
-
 
 ## Fine-grained browser UI customization
 
@@ -84,6 +86,7 @@ html {
 
 Browser rendering of `accent-color` varies.
 For indicators generally painted over an accent color background, such as checkbox marks and radio-button dots, browsers may apply different treatments:
+
 - **Chromium** and **Firefox** generally select a contrasting indicator color.
 - **Safari** may instead preserve a white indicator in light mode or a black indicator in dark mode, while modifying the accent color behind it. This adjustment does not always provide sufficient contrast for every supplied color, so test important combinations in Safari, including both light and dark color schemes. Do not assume that Safari will automatically choose whichever indicator color provides the best contrast.
 
@@ -103,13 +106,13 @@ You can use `scrollbar-color` together with `light-dark()` to set custom scrollb
 ### Issues to be aware of when using scrollbar-color
 
 - Do NOT animate or transition `scrollbar-color`. A [WebKit bug](https://bugs.webkit.org/show_bug.cgi?id=311752) causes the scrollbar to flicker every time `scrollbar-color` changes.
-- On macOS, `scrollbar-color` (standard) and `::-webkit-scrollbar` (legacy) properties are ignored by default because macOS uses native "overlay" scrollbars. You MUST pair custom colors with `scrollbar-width` (e.g., `thin` or `auto`) to force macOS to render them.
-- Even with `scrollbar-width` applied, macOS overlay scrollbars render the track (gutter) as transparent by default. If the design requires a visible track background color on MacOS, you MUST apply `scrollbar-gutter: stable;` to the scrollable container, but note that it only appears after the user hovers over the scrollbar.
-- Even with `scrollbar-gutter: stable` the track may be transparent on MacOS. The thumb should not depend on the track color to be visible.
+- Any computed `scrollbar-width` other than `auto` (`thin` or `none`) or computed `scrollbar-color` other than `auto` (including an inherited `scrollbar-color`) disables legacy `::-webkit-scrollbar` pseudo-elements on that element.
+- With overlay scrollbars (such as the macOS default), `scrollbar-color` styles the thumb while scrolling, whereas the track may remain transparent. Ensure the thumb color has sufficient contrast against both the track color and the scrollable container's background rather than relying on the track to frame the thumb.
 
 ### Further customization
 
 Most browser UI exposes pseudo-elements to fully customize its appearance, such as:
+
 - `::placeholder`
 - `::spelling-error`
 - `::grammar-error`
@@ -190,8 +193,8 @@ To adapt to the user's preferences in older browsers, use `prefers-color-scheme`
 }
 
 button.primary {
-	background-color: var(--color-brand);
-	color: var(--color-brand-text);
+  background-color: var(--color-brand);
+  color: var(--color-brand-text);
 }
 ```
 
@@ -216,7 +219,10 @@ For browsers that support `color-scheme` but not yet `light-dark()`, light and d
 
   /* OPTIONAL: use light-dark() for more control of built-in UI colors */
   @supports (color: light-dark(white, black)) {
-    --accent-color: light-dark(var(--brand-accent-light), var(--brand-accent-dark));
+    --accent-color: light-dark(
+      var(--brand-accent-light),
+      var(--brand-accent-dark)
+    );
   }
 
   /* MANDATORY: Automatically adapt native UI to user system preferences */
@@ -226,7 +232,8 @@ For browsers that support `color-scheme` but not yet `light-dark()`, light and d
   accent-color: var(--accent-color);
 }
 
-pre, code {
+pre,
+code {
   color-scheme: dark;
 
   /* **Mandatory**: any inherited color properties must be set again, even if to the same design tokens */
@@ -258,7 +265,10 @@ Define the switch once on `:root`. Every use site then only needs both images in
 }
 
 .hero {
-  background-image: image-set(url(hero-light.png) var(--light-type), url(hero-dark.png) var(--dark-type));
+  background-image: image-set(
+    url(hero-light.png) var(--light-type),
+    url(hero-dark.png) var(--dark-type)
+  );
 
   @supports (background-image: light-dark(url("a"), url("b"))) {
     background-image: light-dark(url(hero-light.png), url(hero-dark.png));
@@ -313,15 +323,21 @@ This feature is progressive enhancement and does not always require fallbacks.
 
 If the styling is important and the user's Baseline target is "Baseline Widely Available" or earlier, you SHOULD include the non-standard `::-webkit-scrollbar` pseudo-elements as fallbacks.
 
-Wrap legacy fallbacks in an `@supports not (scrollbar-color: auto)` block to prevent conflicts between standard properties and legacy WebKit selectors in browsers that support both natively.
+Place legacy fallbacks after the base rule inside an `@supports not (scrollbar-color: auto)` block to prevent conflicts between standard properties and legacy WebKit selectors in browsers that support both natively. If you also set `scrollbar-width: thin` on the scrollable container, reset `scrollbar-width: auto` on the same selector inside `@supports not (scrollbar-color: auto)` so browsers that support `scrollbar-width` without `scrollbar-color` do not suppress `::-webkit-scrollbar` styling.
 
 If you are using custom properties to define colors, these will cascade to the legacy WebKit selectors automatically. You do NOT need to duplicate them.
 
 ```css
 /* Legacy fallback for WebKit/Blink browsers */
 @supports not (scrollbar-color: auto) {
+  .scroller {
+    /* Reset scrollbar-width: thin (if set) so it does not disable
+       ::-webkit-scrollbar in browsers without scrollbar-color */
+    scrollbar-width: auto;
+  }
+
   .scroller::-webkit-scrollbar {
-    /* Must define base size in WebKit for custom colors to be visual */
+    /* Must define a base size (e.g., 8px for thin or 12px for default) for custom colors to render in WebKit */
     width: 12px;
     height: 12px;
   }

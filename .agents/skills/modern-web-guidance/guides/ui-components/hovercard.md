@@ -19,7 +19,7 @@ Use the **Interest Invokers** API to trigger the hovercard. This ensures the car
   <h2>The buzz on hummingbirds</h2>
   <p class="byline">By Delphi Aguilar</p>
   <div>
-    <img src="bird.jpg" alt="A vibrant hummingbird">
+    <img src="bird.jpg" alt="A vibrant hummingbird" />
     <p>Brief summary of the article...</p>
   </div>
 </div>
@@ -69,7 +69,10 @@ Position the hovercard relative to its trigger using **CSS Anchor Positioning**.
   /* Position the card below the trigger, aligned with its inline-start edge
      and spanning toward the inline-end, flipping if it overflows the viewport. */
   position-area: block-end span-inline-end;
-  position-try-fallbacks: flip-block, flip-inline;
+  position-try-fallbacks:
+    flip-block,
+    flip-inline,
+    flip-block flip-inline;
 }
 ```
 
@@ -78,16 +81,16 @@ Position the hovercard relative to its trigger using **CSS Anchor Positioning**.
 By default, interest is shown and lost for keyboard and mouse users with a delay of half a second. This prevents the targeted popover from opening while tabbing through a page or moving your mouse around, and from closing while moving your mouse from the trigger to the popover. To adjust the timing, use the `interest-delay` CSS property.
 
 ```css
-[interestfor]{
+[interestfor] {
   /* Shorthand for interest-delay-start and interest-delay-end */
   interest-delay: 0.2s 0.1s;
 }
 ```
 
-If users are likely to move through multiple triggers in quick succession, set the initial delay to `0s` if an interest-triggered popover is already open.
+If users are likely to move through multiple triggers in quick succession, set the initial delay to `0s` if an interest-triggered popover is already open. To prevent performance issues with `:has()`, select a nearby container with a small number of child nodes, and target the triggers as directly as possible.
 
 ```css
-:root:has(:interest-source) [interestfor] {
+.container:has(> li > a:interest-source) [interestfor] {
   interest-delay-start: 0s;
 }
 ```
@@ -115,11 +118,7 @@ Use `@starting-style` to define the entry animation and `transition-behavior: al
 /* MANDATORY: Respect user preference for reduced motion by selectively applying transitions. */
 @media (prefers-reduced-motion: no-preference) {
   [popover].hovercard {
-    transition:
-      opacity,
-      transform,
-      display,
-      overlay;
+    transition: opacity, transform, display, overlay;
     transition-duration: 0.4s;
     /* Separate after transition so the shorthand doesn't reset it or fail in older browsers */
     transition-behavior: allow-discrete;
@@ -168,12 +167,12 @@ By assigning matching `view-transition-name` values to elements in the hovercard
 <head>
   <!-- Block rendering until the hero image and title are parsed,
        ensuring the view transition snapshot is taken at the right time. -->
-  <link rel="expect" href="#main-content" blocking="render">
+  <link rel="expect" href="#main-content" blocking="render" />
 </head>
 <body>
   <main id="main-content">
     <h1>The buzz on hummingbirds</h1>
-    <img src="bird.jpg">
+    <img src="bird.jpg" alt="A hummingbird in flight" />
   </main>
 </body>
 ```
@@ -225,19 +224,30 @@ With a bundler or import map:
 ```js
 // MANDATORY: Feature detect 'popover' on HTMLElement.prototype.
 if (!Object.hasOwn(HTMLElement.prototype, "popover")) {
-  import("@oddbird/popover-polyfill");
+  import("@oddbird/popover-polyfill")
 }
 ```
 
 If not using a package manager, import from a CDN, e.g. `"https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js"`.
 
 Caveats when using the polyfill:
+
 - Do NOT use the `popover` IDL attribute for any code that may run before the polyfill is fully loaded. It will not be mirrored as an attribute, the popover will not be picked up by the polyfill, and the property will be shadowing the accessor the polyfill adds forever. Use `setAttribute()`/`removeAttribute()` instead.
 - **Styling caveat:** The polyfill cannot define the real `:popover-open` pseudo-class, so it applies a `.\:popover-open` class instead. **MANDATORY:** Combine the two with `:is()` or `:where()`, otherwise browsers that lack `:popover-open` discard the entire rule:
 
 ```css
 [popover]:is(:popover-open, .\:popover-open) {
   display: block;
+}
+```
+
+To prevent popovers from showing before the polyfill loads, hide them with CSS:
+
+```css
+@supports not selector(:popover-open) {
+  [popover]:not(.\:popover-open) {
+    display: none;
+  }
 }
 ```
 
@@ -263,7 +273,7 @@ Interest invokers must be conditionally polyfilled using the `interestfor` polyf
 <script type="module">
   if (!("interestForElement" in HTMLButtonElement.prototype)) {
     // CDN link only used for example, prefer bundling.
-    await import("https://unpkg.com/interestfor@latest");
+    await import("https://unpkg.com/interestfor@latest")
   }
 </script>
 ```
@@ -276,8 +286,12 @@ When using the polyfill, the CSS API changes slightly to account for the lack of
 
 ```css
 /* Styles to apply when the effect is being previewed */
-:is(:interest-source, .interest-source) { /* ... */ }
-:is(:interest-target, .interest-target) { /* ... */ }
+:is(:interest-source, .interest-source) {
+  /* ... */
+}
+:is(:interest-target, .interest-target) {
+  /* ... */
+}
 ```
 
 - **CSS Properties:** For `interest-delay`, `interest-delay-start`, and `interest-delay-end`, the polyfill requires using CSS variables as it cannot read the custom properties directly in all browsers.
@@ -292,11 +306,20 @@ When using the polyfill, the CSS API changes slightly to account for the lack of
 }
 ```
 
+Set the initial delay to `0s` if an interest-triggered popover is already open and users are likely to move through multiple triggers in quick succession.
+
+```css
+.container:has([interestfor]:is(:interest-source, .interest-source))
+  [interestfor] {
+  --interest-delay-start: 0s;
+}
+```
+
 ### Fallbacks & browser support for Anchor positioning
 
 Browser support for Anchor positioning: Limited availability.
-Supported by: Safari 27 (Sep 2026).
-Unsupported in: Chrome, Edge, and Firefox.
+Supported by: Chrome 157 (Nov 2026), Edge 157 (Nov 2026), and Safari 27 (Sep 2026).
+Unsupported in: Firefox.
 
 Without CSS Anchor Positioning, tethered elements such as `[popover]` overlays fall back to their default user-agent placement (centered in the viewport for popovers). Depending on whether spatial tethering is required for your use case, either conditionally load the polyfill or gate your positioning rules with `@supports`.
 
@@ -311,7 +334,7 @@ With a bundler or import map:
 ```js
 // MANDATORY: Feature-detect anchor positioning support before loading the polyfill.
 if (!CSS.supports("anchor-name: --a")) {
-  import("@oddbird/css-anchor-positioning");
+  import("@oddbird/css-anchor-positioning")
 }
 ```
 
@@ -321,12 +344,13 @@ Without a bundler, import from a CDN inside a `<script type="module">`:
 <!-- MANDATORY: Conditionally install the anchor positioning polyfill -->
 <script type="module">
   if (!CSS.supports("anchor-name: --a")) {
-    import("https://unpkg.com/@oddbird/css-anchor-positioning");
+    import("https://unpkg.com/@oddbird/css-anchor-positioning")
   }
 </script>
 ```
 
 **Polyfill caveats:**
+
 - **No implicit anchors:** The polyfill does not support implicit anchor associations (such as those created by `popovertarget`, `commandfor`, `interestfor`, or `showPopover({ source })`). You **MUST** set a unique explicit `anchor-name` on each trigger and a matching `position-anchor` on the positioned element.
 - **No `position-area` with `position-try-fallbacks`:** `position-area` with `position-try-fallbacks` is not supported by the polyfill. When using the polyfill on elements needing fallbacks, position elements using `anchor()` functions on inset properties (`top`, `left`, `right`, `bottom`) with `inset: auto` instead of `position-area`.
 - **Do not wrap polyfilled rules in `@supports`:** Browsers without native anchor positioning evaluate `@supports (position-area: ...)` and `@supports (anchor-name: --a)` to `false` and discard the block before the polyfill can process it.
@@ -359,7 +383,10 @@ Instead, gate `inset: auto` and `margin: 0` inside `@supports` for the specific 
     inset: auto;
     margin: 0;
     position-area: block-end span-inline-end;
-    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    position-try-fallbacks:
+      flip-block,
+      flip-inline,
+      flip-block flip-inline;
   }
 }
 

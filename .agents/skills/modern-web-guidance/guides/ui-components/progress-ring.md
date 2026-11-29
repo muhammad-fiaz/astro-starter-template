@@ -20,12 +20,15 @@ Use a wrapper to hold both the visual ring and the optional center content. The 
 
 ```html
 <div class="progress-ring-wrapper">
-  <progress value="75" max="100" aria-label="Task progress" class="progress-ring"></progress>
+  <progress
+    value="75"
+    max="100"
+    aria-label="Task progress"
+    class="progress-ring"
+  ></progress>
   <!-- Optional: Content to display in the center. Hidden from assistive
        technologies because it repeats the value of the <progress> element. -->
-  <div class="progress-ring-content" aria-hidden="true">
-    75%
-  </div>
+  <div class="progress-ring-content" aria-hidden="true">75%</div>
 </div>
 ```
 
@@ -36,6 +39,7 @@ If the center content shows the value in another form, such as "3 of 5 files" or
 ### 2. Styles
 
 #### Hiding Native UI
+
 To style the `<progress>` element as a progress ring, first hide the default browser styling for progress bars.
 
 ```css
@@ -109,14 +113,13 @@ You can also use a `radial-gradient` to make rounded end caps.
 
 #### Enable smooth transitions with `@property`
 
-To animate the progress ring smoothly when the value changes, register `--value` as a numeric custom property. 
+To animate the progress ring smoothly when the value changes, register `--value` as a numeric custom property.
 
 Users with motion sensitivities may find the transition between values disorienting. Respect the `prefers-reduced-motion` media query by having a 0 second (immediate) duration by default, and setting a longer time for users with no preference.
 
-
 ```css
 @property --value {
-  syntax: '<number>';
+  syntax: "<number>";
   inherits: true;
   initial-value: 0;
 }
@@ -127,7 +130,6 @@ progress.progress-ring {
     transition-duration: 0.4s;
   }
 }
-
 ```
 
 ### 3. Progress Updates
@@ -165,12 +167,15 @@ Unsupported in: Firefox.
 For browsers that don't yet support `background-clip: border-area`, fall back to a `mask-image` to hollow out the center of the `<progress>` element.
 
 ```css
+/* Declarations inside a top-level @supports need a selector, or the parser drops them. */
 @supports not (background-clip: border-area) {
-  mask-image: radial-gradient(
-    transparent calc(50% - var(--thickness)),
-    black calc(50% - var(--thickness) + 0.5px)
-  );
-  border: 0;
+  progress.progress-ring {
+    mask-image: radial-gradient(
+      transparent calc(50% - var(--thickness)),
+      black calc(50% - var(--thickness) + 0.5px)
+    );
+    border: 0;
+  }
 }
 ```
 
@@ -183,11 +188,11 @@ For browsers that don't support the `attr()` CSS function for any property, use 
 ```js
 if (!CSS.supports("width: attr(value type(<number>))")) {
   const observer = new MutationObserver(() => {
-    progress.style.setProperty("--value", progress.getAttribute("value"));
-  });
+    progress.style.setProperty("--value", progress.getAttribute("value"))
+  })
   observer.observe(progress, {
     attributes: true,
     attributeFilter: ["value"],
-  });
+  })
 }
 ```
