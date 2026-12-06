@@ -46,33 +46,31 @@ To run Gemini Nano and associated models, the system needs:
 ```javascript
 // Language pair options passed to both availability() and create()
 const options = {
-  sourceLanguage: "es", // Example BCP 47 language code
-  targetLanguage: "fr", // Example BCP 47 language code
-}
+  sourceLanguage: 'es', // Example BCP 47 language code
+  targetLanguage: 'fr', // Example BCP 47 language code
+};
 
 // 1. Check availability for the language pair
-const availability = await Translator.availability(options)
+const availability = await Translator.availability(options);
 
-if (availability === "available") {
+if (availability === 'available') {
   // Model is ready immediately on device
-  const translator = await Translator.create(options)
-} else if (availability === "downloadable" || availability === "downloading") {
+  const translator = await Translator.create(options);
+} else if (availability === 'downloadable' || availability === 'downloading') {
   // User gesture is strictly required before create() triggers or attaches to download
-  document
-    .getElementById("start-translation-btn")
-    .addEventListener("click", async () => {
-      const translator = await Translator.create({
-        ...options,
-        monitor(m) {
-          m.addEventListener("downloadprogress", (e) => {
-            console.log(`Downloaded ${Math.round(e.loaded * 100)}%`)
-          })
-        },
-      })
-    })
-} else if (availability === "unavailable") {
+  document.getElementById('start-translation-btn').addEventListener('click', async () => {
+    const translator = await Translator.create({
+      ...options,
+      monitor(m) {
+        m.addEventListener('downloadprogress', (e) => {
+          console.log(`Downloaded ${Math.round(e.loaded * 100)}%`);
+        });
+      },
+    });
+  });
+} else if (availability === 'unavailable') {
   // Language pair or hardware unsupported; execute fallback
-  console.warn("Translation model is unavailable on this device.")
+  console.warn('Translation model is unavailable on this device.');
 }
 ```
 
@@ -85,26 +83,28 @@ The API supports both static and streaming responses. Always include download pr
 ```javascript
 // Default to including a progress monitor when creating translator
 const translator = await Translator.create({
-  sourceLanguage: "en",
-  targetLanguage: "fr",
+  sourceLanguage: 'en',
+  targetLanguage: 'fr',
   monitor(m) {
-    m.addEventListener("downloadprogress", (e) => {
-      console.log(`Downloaded ${Math.round(e.loaded * 100)}%`)
-    })
+    m.addEventListener('downloadprogress', (e) => {
+      console.log(`Downloaded ${Math.round(e.loaded * 100)}%`);
+    });
   },
-})
+});
 
-const result = await translator.translate("Where is the next bus stop, please?")
-console.log(result)
+const result = await translator.translate(
+  'Where is the next bus stop, please?',
+);
+console.log(result);
 // Output: "Où est le prochain arrêt de bus, s'il vous plaît ?"
 ```
 
 **Streaming Translation (for long text):**
 
 ```javascript
-const stream = translator.translateStreaming(longText)
+const stream = translator.translateStreaming(longText);
 for await (const chunk of stream) {
-  console.log(chunk)
+  console.log(chunk);
 }
 ```
 
@@ -178,7 +178,7 @@ Unsupported in: Firefox and Safari.
 Before use, check if the `Translator` object is available in the global scope:
 
 ```javascript
-if ("Translator" in self) {
+if ('Translator' in self) {
   // The Translator API is supported.
 } else {
   // Execute fallback strategy (do not fall back to window.ai.translator).
@@ -194,3 +194,25 @@ Recommended options:
 3. **Polyfill Fallback**: You can use community-maintained polyfills like `built-in-ai-task-apis-polyfills` or `prompt-api-polyfill` to emulate the API surface using remote services.
 
 > **Privacy and Cost Implications:** These polyfills possibly proxy requests to remote servers (such as Gemini API over the cloud), though local processing is an option, too. Remote processing completely nullifies the on-device privacy guarantees of the native Built-in AI APIs and will often incur server-side API usage costs.
+
+## Verifying the implementation
+
+If you have browser automation or inspection tools, check the integration in a live browser. Tell the developer what you checked and which browser setup you used.
+
+Pick a test browser from the Baseline status in the Fallback section above, which lists the browsers that ship this API. Default automation setups can block on-device AI, so `availability()` can report `unavailable` no matter what the page code does. Set up the browser before testing:
+
+- **Chrome (including Chrome for Testing):** Launch with `--enable-features=OptimizationHints,OnDeviceAiDefaultEnabled` and `--optimization-guide-performance-class=5`. With `chrome-devtools-mcp`, pass each flag with `--chrome-arg`. Puppeteer-based tools pass `--disable-features=OptimizationHints` by default, and Chrome for Testing and non-Stable channels turn off on-device AI in new profiles.
+- **Microsoft Edge (version 158 or later):** Use a dedicated automation profile. In that profile, open `edge://flags`, enable the flag for each API you test (for example **Prompt API** or **Summarizer API**), and restart. In Canary, Dev, and Beta, enabling one of these flags also turns on the **On-device AI** setting. `Translator` and `LanguageDetector` need no flag. Launch Edge with that profile; with `chrome-devtools-mcp`, set `--executablePath` to the Edge binary and `--userDataDir` to the profile directory. `edge://on-device-internals` must report a device performance class of **Medium** or higher.
+- **Both browsers:** Keep a persistent user data directory (for example, don't use `chrome-devtools-mcp --isolated`). A fresh directory has no downloaded model, so every run downloads it again, and the language model is several GB. If `availability()` is unexpected, check `chrome://on-device-internals` or `edge://on-device-internals`.
+
+Then verify:
+
+1. **Availability and user-activation states (`downloadable`, `downloading`, `unavailable`):** Exercise each state returned by `availability()`, passing the same options you pass to `create()`. For `downloadable` and `downloading`, confirm `create()` runs only from a user gesture (otherwise it rejects with `NotAllowedError`) and the page shows clear status UI. For `unavailable`, confirm the page disables the feature or falls back without unhandled exceptions.
+2. **Download progress (`downloadprogress`):** Confirm `create()` registers a `monitor(m)` listener for `downloadprogress`, updates visible progress UI (such as a `<progress>` element) from `e.loaded`, and announces readiness in a polite live region.
+3. **Missing-API fallback:** Simulate an unsupported browser with a pre-navigation initialization script that deletes the global (for example `delete self.Summarizer`), reload, and confirm the `'Summarizer' in self` style guard activates the fallback with no console errors.
+
+### Translator checks
+
+- **Language pairs:** Call `Translator.availability({ sourceLanguage, targetLanguage })` with the same pair you pass to `Translator.create()`, and confirm unsupported pairs that return `unavailable` switch to the fallback UI. In Chrome, language packs come through the component updater rather than `OptimizationHints`, so supported pairs can report `downloadable` even without the Chrome launch flags.
+- **No legacy API:** Confirm the fallback path doesn't reference the deprecated `window.ai.translator`.
+- **Input budget and output language:** Check large passages against `translator.inputQuota` with `translator.measureInputUsage()` (chunk long text or use `translateStreaming()` when needed), handle `QuotaExceededError` rejections, and confirm the translated output container carries the target BCP 47 `lang` attribute.

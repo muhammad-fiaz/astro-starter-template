@@ -11,24 +11,22 @@ An interest relationship is created by setting the `interestfor` attribute on a 
 ```html
 <!-- MANDATORY: interest relationships must be established with the `interestfor` attribute on a button or a link -->
 <button interestfor="interestingElement" data-effect="A">Some effect</button>
-<button interestfor="interestingElement" data-effect="B">
-  Some other effect
-</button>
+<button interestfor="interestingElement" data-effect="B">Some other effect</button>
 <div id="interestingElement">Something interesting</div>
 ```
 
 For the sake of this use case, we can leverage the `interest` and `loseinterest` events to preview various effects for an interest target. Both of these events are `InterestEvent`s which has a `source` property which is the source of the interest (i.e. the element with the `interestfor` attribute).
 
 ```javascript
-interestingElement.addEventListener("interest", (event) => {
+interestingElement.addEventListener("interest", event => {
   // Apply the preview based on `event.source`
-  event.target.dataset.preview = event.source.dataset.effect
-})
+  event.target.dataset.preview = event.source.dataset.effect;
+});
 
-interestingElement.addEventListener("loseinterest", (event) => {
+interestingElement.addEventListener("loseinterest", event => {
   // Unapply the preview
-  delete event.target.dataset.preview
-})
+  delete event.target.dataset.preview;
+});
 ```
 
 > [!NOTE]
@@ -38,10 +36,8 @@ Active interest sources and targets can be selected with CSS using the `:interes
 
 ```css
 /* Styles to apply when the effect is being previewed */
-:interest-source {
-}
-:interest-target {
-}
+:interest-source {}
+:interest-target {}
 ```
 
 The start and end delay for an interest invoker (i.e. the element with the `interestfor` attribute) can be set with the `interest-delay-start` and `interest-delay-end` CSS properties or the shorthand `interest-delay` property.
@@ -69,7 +65,7 @@ Interest invokers must be conditionally polyfilled using the `interestfor` polyf
 <script type="module">
   if (!("interestForElement" in HTMLButtonElement.prototype)) {
     // CDN link only used for example, prefer bundling.
-    await import("https://unpkg.com/interestfor@latest")
+    await import("https://unpkg.com/interestfor@latest");
   }
 </script>
 ```
@@ -82,12 +78,8 @@ When using the polyfill, the CSS API changes slightly to account for the lack of
 
 ```css
 /* Styles to apply when the effect is being previewed */
-:is(:interest-source, .interest-source) {
-  /* ... */
-}
-:is(:interest-target, .interest-target) {
-  /* ... */
-}
+:is(:interest-source, .interest-source) { /* ... */ }
+:is(:interest-target, .interest-target) { /* ... */ }
 ```
 
 - **CSS Properties:** For `interest-delay`, `interest-delay-start`, and `interest-delay-end`, the polyfill requires using CSS variables as it cannot read the custom properties directly in all browsers.
@@ -105,8 +97,7 @@ When using the polyfill, the CSS API changes slightly to account for the lack of
 Set the initial delay to `0s` if an interest-triggered popover is already open and users are likely to move through multiple triggers in quick succession.
 
 ```css
-.container:has([interestfor]:is(:interest-source, .interest-source))
-  [interestfor] {
+.container:has([interestfor]:is(:interest-source, .interest-source)) [interestfor] {
   --interest-delay-start: 0s;
 }
 ```

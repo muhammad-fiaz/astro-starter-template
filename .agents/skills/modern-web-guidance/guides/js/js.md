@@ -25,14 +25,14 @@ Modern JavaScript and Web platform runtimes provide built-in primitives for deep
 
 For specialized temporal, scheduling, and security workflows, consult the dedicated guides below:
 
-| Workflow / Domain                                                                                                          | Guide                                                                                                                  |
-| :------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------- |
-| Calculating exact calendar durations (`years`, `months`, `days`) between dates or events                                   | `calculate-event-differentials` (via `npx -y modern-web-guidance@latest retrieve "calculate-event-differentials"`)     |
-| Representing calendar dates (`PlainDate`), wall-clock times (`PlainTime`), or recurring rules without time-zone shift bugs | `capture-location-agnostic-data` (via `npx -y modern-web-guidance@latest retrieve "capture-location-agnostic-data"`)   |
-| Converting instants across IANA time zones (`ZonedDateTime`) with DST disambiguation                                       | `coordinate-global-events` (via `npx -y modern-web-guidance@latest retrieve "coordinate-global-events"`)               |
-| Sorting and comparing nanosecond-precision timestamps (`Temporal.Instant.compare`)                                         | `sort-high-precision-timestamps` (via `npx -y modern-web-guidance@latest retrieve "sort-high-precision-timestamps"`)   |
-| Projecting dates into non-Gregorian calendar systems (`hebrew`, `islamic-civil`, `japanese`, `chinese`)                    | `support-global-calendar-systems` (via `npx -y modern-web-guidance@latest retrieve "support-global-calendar-systems"`) |
-| Sanitizing untrusted HTML strings before DOM insertion                                                                     | `sanitize-untrusted-html` (via `npx -y modern-web-guidance@latest retrieve "sanitize-untrusted-html"`)                 |
+| Workflow / Domain | Guide |
+| :--- | :--- |
+| Calculating exact calendar durations (`years`, `months`, `days`) between dates or events | `calculate-event-differentials` (via `npx -y modern-web-guidance@latest retrieve "calculate-event-differentials"`) |
+| Representing calendar dates (`PlainDate`), wall-clock times (`PlainTime`), or recurring rules without time-zone shift bugs | `capture-location-agnostic-data` (via `npx -y modern-web-guidance@latest retrieve "capture-location-agnostic-data"`) |
+| Converting instants across IANA time zones (`ZonedDateTime`) with DST disambiguation | `coordinate-global-events` (via `npx -y modern-web-guidance@latest retrieve "coordinate-global-events"`) |
+| Sorting and comparing nanosecond-precision timestamps (`Temporal.Instant.compare`) | `sort-high-precision-timestamps` (via `npx -y modern-web-guidance@latest retrieve "sort-high-precision-timestamps"`) |
+| Projecting dates into non-Gregorian calendar systems (`hebrew`, `islamic-civil`, `japanese`, `chinese`) | `support-global-calendar-systems` (via `npx -y modern-web-guidance@latest retrieve "support-global-calendar-systems"`) |
+| Sanitizing untrusted HTML strings before DOM insertion | `sanitize-untrusted-html` (via `npx -y modern-web-guidance@latest retrieve "sanitize-untrusted-html"`) |
 
 ---
 
@@ -64,21 +64,21 @@ Use `structuredClone(value)` to deep-copy nested objects, arrays, and built-in p
 
 ```js
 const original = {
-  id: "session-42",
-  createdAt: new Date("2026-03-15T12:00:00Z"),
-  tags: new Set(["admin", "audit"]),
+  id: 'session-42',
+  createdAt: new Date('2026-03-15T12:00:00Z'),
+  tags: new Set(['admin', 'audit']),
   metrics: new Float64Array([0.98, 0.99]),
   optionalNote: undefined,
-}
-original.self = original // Circular reference
+};
+original.self = original; // Circular reference
 
-const copy = structuredClone(original)
+const copy = structuredClone(original);
 
-console.assert(copy !== original)
-console.assert(copy.createdAt instanceof Date)
-console.assert(copy.tags instanceof Set && copy.tags !== original.tags)
-console.assert(copy.self === copy)
-console.assert("optionalNote" in copy && copy.optionalNote === undefined)
+console.assert(copy !== original);
+console.assert(copy.createdAt instanceof Date);
+console.assert(copy.tags instanceof Set && copy.tags !== original.tags);
+console.assert(copy.self === copy);
+console.assert('optionalNote' in copy && copy.optionalNote === undefined);
 ```
 
 ---
@@ -105,18 +105,18 @@ Use the copying array methods (`.toSorted()`, `.toReversed()`, `.toSpliced()`, `
 
 ```js
 const tasks = [
-  { id: 1, priority: 2, status: "done" },
-  { id: 2, priority: 5, status: "open" },
-  { id: 3, priority: 1, status: "done" },
-]
+  { id: 1, priority: 2, status: 'done' },
+  { id: 2, priority: 5, status: 'open' },
+  { id: 3, priority: 1, status: 'done' },
+];
 
 // Immutable sort and single-element update without mutating `tasks`
-const byPriority = tasks.toSorted((a, b) => b.priority - a.priority)
-const reopened = tasks.with(-1, { ...tasks.at(-1), status: "open" })
+const byPriority = tasks.toSorted((a, b) => b.priority - a.priority);
+const reopened = tasks.with(-1, { ...tasks.at(-1), status: 'open' });
 
 // Reverse search without allocating a reversed copy
-const lastCompleted = tasks.findLast((task) => task.status === "done")
-const lastCompletedIndex = tasks.findLastIndex((task) => task.status === "done")
+const lastCompleted = tasks.findLast((task) => task.status === 'done');
+const lastCompletedIndex = tasks.findLastIndex((task) => task.status === 'done');
 ```
 
 ---
@@ -137,21 +137,21 @@ Use `Object.groupBy(items, callbackFn)` and `Map.groupBy(items, callbackFn)` to 
 
 ```js
 const deliveries = [
-  { id: "d1", region: "eu-west", weightKg: 4.2 },
-  { id: "d2", region: "us-east", weightKg: 1.1 },
-  { id: "d3", region: "eu-west", weightKg: 8.5 },
-]
+  { id: 'd1', region: 'eu-west', weightKg: 4.2 },
+  { id: 'd2', region: 'us-east', weightKg: 1.1 },
+  { id: 'd3', region: 'eu-west', weightKg: 8.5 },
+];
 
 // String-keyed null-prototype dictionary of arrays
-const byRegion = Object.groupBy(deliveries, (item) => item.region)
-const euShipments = byRegion["eu-west"] ?? []
+const byRegion = Object.groupBy(deliveries, (item) => item.region);
+const euShipments = byRegion['eu-west'] ?? [];
 
 // Non-string or object keys preserved in a Map
-const heavyKey = { tier: "heavy" }
-const standardKey = { tier: "standard" }
+const heavyKey = { tier: 'heavy' };
+const standardKey = { tier: 'standard' };
 const byTier = Map.groupBy(deliveries, (item) =>
   item.weightKg >= 5 ? heavyKey : standardKey,
-)
+);
 ```
 
 ---
@@ -172,12 +172,12 @@ Use `Promise.withResolvers()` when a promise's `resolve` and `reject` callbacks 
 
 ```js
 export function createRequestGate() {
-  const { promise, resolve, reject } = Promise.withResolvers()
+  const { promise, resolve, reject } = Promise.withResolvers();
   return {
     waitUntilReady: () => promise,
     open: (config) => resolve(config),
     abort: (reason) => reject(new Error(`Gate aborted: ${reason}`)),
-  }
+  };
 }
 ```
 
@@ -198,28 +198,22 @@ Use `AbortSignal.timeout(ms)` for time-bounded asynchronous operations and `Abor
 #### Code Example
 
 ```js
-export async function fetchJsonWithDeadline(
-  url,
-  userSignal,
-  timeoutMs = 5_000,
-) {
+export async function fetchJsonWithDeadline(url, userSignal, timeoutMs = 5_000) {
   const signal = userSignal
     ? AbortSignal.any([userSignal, AbortSignal.timeout(timeoutMs)])
-    : AbortSignal.timeout(timeoutMs)
+    : AbortSignal.timeout(timeoutMs);
 
   try {
-    const response = await fetch(url, { signal })
+    const response = await fetch(url, { signal });
     if (!response.ok) {
-      throw new Error(`HTTP ${response.status} for ${url}`)
+      throw new Error(`HTTP ${response.status} for ${url}`);
     }
-    return await response.json()
+    return await response.json();
   } catch (err) {
-    if (err instanceof DOMException && err.name === "TimeoutError") {
-      throw new Error(`Request to ${url} timed out after ${timeoutMs}ms`, {
-        cause: err,
-      })
+    if (err instanceof DOMException && err.name === 'TimeoutError') {
+      throw new Error(`Request to ${url} timed out after ${timeoutMs}ms`, { cause: err });
     }
-    throw err
+    throw err;
   }
 }
 ```
@@ -241,20 +235,20 @@ Attach the original caught error via the `{ cause }` options parameter whenever 
 ```js
 export class ProfileLoadError extends Error {
   constructor(message, options) {
-    super(message, options)
-    this.name = "ProfileLoadError"
+    super(message, options);
+    this.name = 'ProfileLoadError';
   }
 }
 
 export async function loadUserProfile(userId, readRecord) {
   try {
-    const raw = await readRecord(`users:${userId}`)
-    return JSON.parse(raw)
+    const raw = await readRecord(`users:${userId}`);
+    return JSON.parse(raw);
   } catch (err) {
     throw new ProfileLoadError(
       `Failed to load profile for user "${userId}": ${err.message}`,
       { cause: err },
-    )
+    );
   }
 }
 ```
@@ -284,17 +278,17 @@ Use `URLSearchParams` (and `new URL(input, base).searchParams`) to parse, inspec
 
 ```js
 // Parsing a query string into a plain object (last value wins on duplicate keys)
-const query = "?filter=active&token=eyJhbGciOiJIUzI1NiJ9==&tag=js&tag=web"
-const params = new URLSearchParams(query)
+const query = '?filter=active&token=eyJhbGciOiJIUzI1NiJ9==&tag=js&tag=web';
+const params = new URLSearchParams(query);
 
-const token = params.get("token") // 'eyJhbGciOiJIUzI1NiJ9==' (preserves trailing '==')
-const allTags = params.getAll("tag") // ['js', 'web']
-const lastWinsDict = Object.fromEntries(params) // { filter: 'active', token: '...', tag: 'web' }
+const token = params.get('token'); // 'eyJhbGciOiJIUzI1NiJ9==' (preserves trailing '==')
+const allTags = params.getAll('tag'); // ['js', 'web']
+const lastWinsDict = Object.fromEntries(params); // { filter: 'active', token: '...', tag: 'web' }
 
 // Mutating query parameters on a full URL safely
-const endpoint = new URL("https://api.example.com/v1/items?page=1#results")
-endpoint.searchParams.set("page", "2")
-endpoint.searchParams.append("limit", "50")
+const endpoint = new URL('https://api.example.com/v1/items?page=1#results');
+endpoint.searchParams.set('page', '2');
+endpoint.searchParams.append('limit', '50');
 ```
 
 ---
@@ -315,22 +309,22 @@ Use `TextDecoder` and `TextEncoder` to convert between `Uint8Array` byte buffers
 #### Code Example
 
 ```js
-const encoder = new TextEncoder()
-const decoder = new TextDecoder("utf-8", { fatal: true })
+const encoder = new TextEncoder();
+const decoder = new TextDecoder('utf-8', { fatal: true });
 
 // Encode string to UTF-8 Uint8Array and decode back without stack limits
-const bytes = encoder.encode("🚀 Modern Web Platform — 100% UTF-8")
-const text = decoder.decode(bytes)
+const bytes = encoder.encode('🚀 Modern Web Platform — 100% UTF-8');
+const text = decoder.decode(bytes);
 
 // Streaming decode across arbitrary chunk boundaries
 export async function readUtf8Stream(readableStream) {
-  const streamDecoder = new TextDecoder()
-  let output = ""
+  const streamDecoder = new TextDecoder();
+  let output = '';
   for await (const chunk of readableStream) {
-    output += streamDecoder.decode(chunk, { stream: true })
+    output += streamDecoder.decode(chunk, { stream: true });
   }
-  output += streamDecoder.decode() // Flush any trailing bytes
-  return output
+  output += streamDecoder.decode(); // Flush any trailing bytes
+  return output;
 }
 ```
 
@@ -355,19 +349,19 @@ Use `element.replaceChildren(...nodesOrStrings)` to clear a container or replace
 ```js
 export function renderNotificationList(listElement, messages) {
   const items = messages.map((msg) => {
-    const li = document.createElement("li")
-    li.className = "notification-item"
-    li.textContent = msg
-    return li
-  })
+    const li = document.createElement('li');
+    li.className = 'notification-item';
+    li.textContent = msg;
+    return li;
+  });
 
   // Atomically replaces all existing <li> children in a single DOM operation
-  listElement.replaceChildren(...items)
+  listElement.replaceChildren(...items);
 }
 
 // Clearing a <template> element's inert DocumentFragment
 export function clearTemplate(templateEl) {
-  templateEl.content.replaceChildren()
+  templateEl.content.replaceChildren();
 }
 ```
 
@@ -388,13 +382,13 @@ Use `new Event(type, options)`, `new CustomEvent(type, options)`, and specialize
 ```js
 // Dispatching a bubbling, shadow-piercing custom event with payload data
 export function notifyFilterChange(filterPanel) {
-  const filterChanged = new CustomEvent("filter-change", {
-    detail: { category: "architecture", minScore: 80 },
+  const filterChanged = new CustomEvent('filter-change', {
+    detail: { category: 'architecture', minScore: 80 },
     bubbles: true,
     cancelable: true,
     composed: true,
-  })
+  });
 
-  return filterPanel.dispatchEvent(filterChanged)
+  return filterPanel.dispatchEvent(filterChanged);
 }
 ```
