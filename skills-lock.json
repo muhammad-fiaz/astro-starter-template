@@ -1,12 +1,19 @@
 {
-  "version": 2,
   "skills": {
     "modern-web-guidance": {
-      "source": "GoogleChrome/modern-web-guidance",
-      "commit": "2b4aa13a72dd47cd135b06ce5abfccd92e19b24f",
-      "sourceType": "github",
+      "commit": "9eb7c2884b645e85d6da1731fcaa96f5146f01a6",
+      "computedHash": "3bbe99737af239ef4acf33763f7cdf2c9695a0f9a46d07597908a264708d7002",
       "skillPath": "skills/modern-web-guidance/SKILL.md",
-      "computedHash": "1a97aea5d1c5abbf1b7b022ae7a2833a014627f741ba3cbd8cb6249a3ab359db"
+      "source": "GoogleChrome/modern-web-guidance",
+      "sourceType": "github"
+    },
+    "shadcn": {
+      "commit": "28ec0d7ad085fac9a03605318684cc8faa29917b",
+      "computedHash": "4dee4ec2edcaf15a52f1a9288e35695376dfebc601a942277a96fa4eb40f1ef9",
+      "skillPath": "skills/shadcn/SKILL.md",
+      "source": "shadcn-ui/ui",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

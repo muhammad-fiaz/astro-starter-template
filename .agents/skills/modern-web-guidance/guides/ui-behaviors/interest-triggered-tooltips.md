@@ -69,7 +69,6 @@ Things that are easy to get wrong:
 ### Accessibility Constraints (WCAG 1.4.13)
 
 Even with `interestfor` handling the semantics above, your implementation MUST still satisfy WCAG 1.4.13 (Content on Hover or Focus):
-
 - **Dismissible:** Users must be able to dismiss the tooltip without moving pointer hover or keyboard focus (e.g., by pressing the `Escape` key). The native `popover` attribute manages this binding automatically.
 - **Hoverable:** The pointer must be able to move over the tooltip content itself without the tooltip disappearing. This allows users with magnification tools to read the tooltip text safely.
 - **Persistent:** The tooltip must remain visible until the hover or focus trigger is removed, the user explicitly dismisses it, or its content is no longer valid.
@@ -96,22 +95,11 @@ In modern browsers supporting native anchor positioning, you do **not** need to 
 Give a toggletip both triggers: `interestfor` opens it on hover, focus, and long-press; `popovertarget` opens it on click, tap, and `Enter`.
 
 ```html
-<label>Shipping <input name="shipping" /></label>
+<label>Shipping <input name="shipping"></label>
 <!-- The name says what the button reveals; the "?" alone is not a name. -->
-<button
-  type="button"
-  interestfor="shipping-help"
-  popovertarget="shipping-help"
-  popovertargetaction="show"
-  aria-label="More about shipping"
->
-  ?
-</button>
+<button type="button" interestfor="shipping-help" popovertarget="shipping-help" popovertargetaction="show" aria-label="More about shipping">?</button>
 <!-- Right after the trigger, so it reads in sequence. -->
-<div id="shipping-help" popover="hint">
-  Free shipping applies to orders over $50. Orders placed before 2pm ship the
-  same day.
-</div>
+<div id="shipping-help" popover="hint">Free shipping applies to orders over $50. Orders placed before 2pm ship the same day.</div>
 ```
 
 - Use `popovertargetaction="show"`, not the default `toggle`: hover has usually opened the popover already, and a toggle would close it on the click that follows. `Escape`, light dismiss, and losing interest close it.
@@ -134,7 +122,7 @@ Interest invokers must be conditionally polyfilled using the `interestfor` polyf
 <script type="module">
   if (!("interestForElement" in HTMLButtonElement.prototype)) {
     // CDN link only used for example, prefer bundling.
-    await import("https://unpkg.com/interestfor@latest")
+    await import("https://unpkg.com/interestfor@latest");
   }
 </script>
 ```
@@ -147,12 +135,8 @@ When using the polyfill, the CSS API changes slightly to account for the lack of
 
 ```css
 /* Styles to apply when the effect is being previewed */
-:is(:interest-source, .interest-source) {
-  /* ... */
-}
-:is(:interest-target, .interest-target) {
-  /* ... */
-}
+:is(:interest-source, .interest-source) { /* ... */ }
+:is(:interest-target, .interest-target) { /* ... */ }
 ```
 
 - **CSS Properties:** For `interest-delay`, `interest-delay-start`, and `interest-delay-end`, the polyfill requires using CSS variables as it cannot read the custom properties directly in all browsers.
@@ -170,8 +154,7 @@ When using the polyfill, the CSS API changes slightly to account for the lack of
 Set the initial delay to `0s` if an interest-triggered popover is already open and users are likely to move through multiple triggers in quick succession.
 
 ```css
-.container:has([interestfor]:is(:interest-source, .interest-source))
-  [interestfor] {
+.container:has([interestfor]:is(:interest-source, .interest-source)) [interestfor] {
   --interest-delay-start: 0s;
 }
 ```
@@ -190,14 +173,13 @@ With a bundler or import map:
 ```js
 // MANDATORY: Feature detect 'popover' on HTMLElement.prototype.
 if (!Object.hasOwn(HTMLElement.prototype, "popover")) {
-  import("@oddbird/popover-polyfill")
+  import("@oddbird/popover-polyfill");
 }
 ```
 
 If not using a package manager, import from a CDN, e.g. `"https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js"`.
 
 Caveats when using the polyfill:
-
 - Do NOT use the `popover` IDL attribute for any code that may run before the polyfill is fully loaded. It will not be mirrored as an attribute, the popover will not be picked up by the polyfill, and the property will be shadowing the accessor the polyfill adds forever. Use `setAttribute()`/`removeAttribute()` instead.
 - **Styling caveat:** The polyfill cannot define the real `:popover-open` pseudo-class, so it applies a `.\:popover-open` class instead. **MANDATORY:** Combine the two with `:is()` or `:where()`, otherwise browsers that lack `:popover-open` discard the entire rule:
 
@@ -205,6 +187,15 @@ Caveats when using the polyfill:
 [popover]:is(:popover-open, .\:popover-open) {
   display: block;
 }
+```
+
+The polyfill patches `querySelector`, `querySelectorAll`, `matches`, and `closest` on documents and elements to match the `.\:popover-open` class when `:popover-open` is queried, so you do not need to list both.
+
+```js
+// Good:
+const isOpen = element.matches(':popover-open');
+// Bad:
+const isOpen = element.matches(':popover-open, .\:popover-open');
 ```
 
 To prevent popovers from showing before the polyfill loads, hide them with CSS:
@@ -229,21 +220,16 @@ A toggletip can also be opened by click, with no interest to lose, so a `manual`
 
 ```js
 // The `popover` property reports the state the browser actually uses: "manual" when `hint` is unsupported.
-const probe = document.createElement("div")
-probe.popover = "hint"
+const probe = document.createElement("div");
+probe.popover = "hint";
 if (probe.popover !== "hint") {
-  document.addEventListener(
-    "beforetoggle",
-    ({ target, newState }) => {
-      const toggletip =
-        target.getAttribute("popover") === "hint" &&
-        document.querySelector(`[popovertarget="${CSS.escape(target.id)}"]`)
-      if (newState === "open" && toggletip) {
-        target.popover = "auto"
-      }
-    },
-    true,
-  )
+  document.addEventListener("beforetoggle", ({ target, newState }) => {
+    const toggletip = target.getAttribute("popover") === "hint"
+      && document.querySelector(`[popovertarget="${CSS.escape(target.id)}"]`);
+    if (newState === "open" && toggletip) {
+      target.popover = "auto";
+    }
+  }, true);
 }
 ```
 
@@ -266,7 +252,7 @@ With a bundler or import map:
 ```js
 // MANDATORY: Feature-detect anchor positioning support before loading the polyfill.
 if (!CSS.supports("anchor-name: --a")) {
-  import("@oddbird/css-anchor-positioning")
+  import("@oddbird/css-anchor-positioning");
 }
 ```
 
@@ -276,13 +262,12 @@ Without a bundler, import from a CDN inside a `<script type="module">`:
 <!-- MANDATORY: Conditionally install the anchor positioning polyfill -->
 <script type="module">
   if (!CSS.supports("anchor-name: --a")) {
-    import("https://unpkg.com/@oddbird/css-anchor-positioning")
+    import("https://unpkg.com/@oddbird/css-anchor-positioning");
   }
 </script>
 ```
 
 **Polyfill caveats:**
-
 - **No implicit anchors:** The polyfill does not support implicit anchor associations (such as those created by `popovertarget`, `commandfor`, `interestfor`, or `showPopover({ source })`). You **MUST** set a unique explicit `anchor-name` on each trigger and a matching `position-anchor` on the positioned element.
 - **No `position-area` with `position-try-fallbacks`:** `position-area` with `position-try-fallbacks` is not supported by the polyfill. When using the polyfill on elements needing fallbacks, position elements using `anchor()` functions on inset properties (`top`, `left`, `right`, `bottom`) with `inset: auto` instead of `position-area`.
 - **Do not wrap polyfilled rules in `@supports`:** Browsers without native anchor positioning evaluate `@supports (position-area: ...)` and `@supports (anchor-name: --a)` to `false` and discard the block before the polyfill can process it.
@@ -315,10 +300,7 @@ Instead, gate `inset: auto` and `margin: 0` inside `@supports` for the specific 
     inset: auto;
     margin: 0;
     position-area: block-end span-inline-end;
-    position-try-fallbacks:
-      flip-block,
-      flip-inline,
-      flip-block flip-inline;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
   }
 }
 
