@@ -14,7 +14,9 @@ import tailwindcss from "@tailwindcss/vite"
 import mdx from "@astrojs/mdx"
 
 import icon from "astro-icon"
+import { createRequire } from 'module';
 
+const require = createRequire(import.meta.url);
 // https://astro.build/config
 export default defineConfig({
   integrations: [react(), markdoc(), partytown(), sitemap(), mdx(), icon()],
@@ -22,4 +24,4 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
   },
-})
+});
